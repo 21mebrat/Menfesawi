@@ -1,0 +1,542 @@
+.home-page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 26px 30px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas: 'intro intro' 'word saints' 'personal personal' 'pray pray' 'library library' 'more more';
+  gap: 18px 22px;
+  color: var(--foreground);
+}
+.home-page .home-small {
+  display: none;
+}
+.home-page :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.home-page h1,
+.home-page h2,
+.home-page h3,
+.home-page strong {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.home-page h2 {
+  font-size: 20px;
+}
+.home-page p,
+.home-page small {
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+.home-page small {
+  font-size: 12px;
+}
+.home-intro {
+  grid-area: intro;
+}
+.home-page .home-eyebrow {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.home-intro h1 {
+  font-size: clamp(27px, 2.6vw, 34px);
+  margin: 6px 0 3px;
+  letter-spacing: -0.026em;
+}
+.home-intro > p:last-child {
+  font-size: 14px;
+}
+.home-word {
+  grid-area: word;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px 24px;
+  min-height: 204px;
+  border-radius: calc(var(--radius) * 2);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.home-word p {
+  color: inherit;
+  font-size: 13px;
+}
+.home-word h2 {
+  font-size: 28px;
+  margin: 8px 0;
+  letter-spacing: -0.02em;
+  max-width: 72%;
+}
+.home-word-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+  font-size: 12px;
+}
+.home-read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  min-width: 158px;
+  padding: 8px 18px;
+  background: color-mix(in srgb, var(--success-subtle) 60%, var(--success));
+  color: var(--primary-active);
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+.home-word-actions a:hover,
+.home-link:hover {
+  text-decoration: underline;
+}
+.home-word-art {
+  position: absolute;
+  z-index: -1;
+  right: 4.5%;
+  top: 13%;
+  width: 149px;
+  height: 149px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  color: var(--accent);
+}
+.home-word-art > svg {
+  position: absolute;
+  bottom: -24px;
+}
+.home-cross {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 26px;
+  color: inherit;
+  flex: none;
+}
+.home-cross::before,
+.home-cross::after,
+.home-cross i,
+.home-cross i::before,
+.home-cross i::after {
+  content: '';
+  display: block;
+  position: absolute;
+  background: currentColor;
+  border-radius: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.home-cross::before {
+  width: 1.5px;
+  height: 100%;
+}
+.home-cross::after {
+  top: 33%;
+  width: 100%;
+  height: 1.5px;
+}
+.home-cross i {
+  width: 64%;
+  height: 1.5px;
+  top: 69%;
+}
+.home-cross i::before,
+.home-cross i::after {
+  width: 65%;
+  height: 1.5px;
+  top: -18px;
+}
+.home-cross i::after {
+  top: 7px;
+}
+.home-word-art .home-cross {
+  margin-top: 23px;
+  transform: scale(1.65);
+}
+.dark .home-word {
+  background: var(--sidebar-accent);
+  color: var(--foreground);
+}
+.dark .home-read {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.dark .home-word-art {
+  color: var(--accent-foreground);
+}
+.home-saints {
+  grid-area: saints;
+  display: grid;
+}
+.home-saints-card,
+.home-return-card,
+.home-book,
+.home-more > a,
+.home-empty {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: calc(var(--radius) * 1.4);
+}
+.home-saints-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: calc(var(--radius) * 2);
+}
+.home-saints-card h3 {
+  font-size: 20px;
+  margin: 16px 0 8px;
+}
+.home-saints-card > p:not(.home-eyebrow) {
+  font-size: 12px;
+  max-width: 27ch;
+}
+.home-link {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 650;
+}
+.home-saints-card > a {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.home-invite,
+.home-return {
+  grid-area: personal;
+}
+.home-invite,
+.home-return-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.home-invite {
+  padding: 15px 20px;
+  background: var(--secondary);
+  border-radius: calc(var(--radius) * 1.4);
+  justify-content: space-between;
+}
+.home-invite h2 {
+  font-size: 16px;
+  color: var(--primary);
+}
+.home-invite p,
+.home-return-card p,
+.home-more p {
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+.home-invite .site-cta {
+  min-width: 174px;
+}
+.home-return-card {
+  padding: 13px;
+}
+.home-return-icon,
+.home-return-link {
+  background: var(--secondary);
+  color: var(--primary);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.home-return-card > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-return-card strong {
+  font-size: 15px;
+}
+.home-return-link {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 650;
+}
+.home-pray {
+  grid-area: pray;
+}
+.home-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.home-tiles,
+.home-books,
+.home-more {
+  display: grid;
+  gap: 16px;
+}
+.home-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.home-tile {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  padding: 15px;
+  min-height: 85px;
+  background: var(--secondary);
+  color: var(--primary);
+  border-radius: calc(var(--radius) * 1.25);
+}
+.home-tile:nth-child(even),
+.home-book:nth-child(even) .home-cover {
+  background: var(--accent);
+  color: var(--gold);
+}
+.home-tile strong,
+.home-book strong,
+.home-more strong {
+  color: var(--foreground);
+  font-size: 15px;
+}
+.home-tile small {
+  display: block;
+  margin-top: 7px;
+}
+.home-tile:hover,
+.home-book:hover,
+.home-more > a:hover,
+.home-return-link:hover {
+  outline: 1px solid var(--primary);
+}
+.home-library {
+  grid-area: library;
+}
+.home-books {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-book {
+  display: flex;
+  align-items: stretch;
+  padding: 12px;
+  gap: 16px;
+  min-width: 0;
+}
+.home-cover {
+  display: flex;
+  position: relative;
+  width: 80px;
+  height: 120px;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: column;
+  padding-top: 19px;
+  background: var(--secondary);
+  border-radius: 5px;
+  color: var(--primary);
+  overflow: hidden;
+}
+.home-cover:before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.home-cover small {
+  margin-top: auto;
+  margin-bottom: 14px;
+  font-size: 8px;
+  color: inherit;
+  font-weight: 700;
+}
+.home-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-book-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 7px;
+}
+.home-book-copy strong,
+.home-book-copy small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.home-book-copy .home-link {
+  margin-top: 10px;
+}
+.home-empty {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--primary);
+  font-size: 14px;
+}
+.home-more {
+  grid-area: more;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-more > a {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px;
+  color: var(--primary);
+}
+.home-more .home-link {
+  display: inline-block;
+  margin-top: 5px;
+}
+@media (max-width: 720px) {
+  .home-page {
+    padding: 20px 22px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'word' 'personal' 'pray' 'saints' 'library' 'more';
+    gap: 18px;
+  }
+  .home-page .home-small {
+    display: inline;
+  }
+  .home-page .home-wide,
+  .home-word-art,
+  .home-tile:nth-child(n + 3),
+  .home-book:nth-child(n + 2) {
+    display: none;
+  }
+  .home-intro h1 {
+    font-size: 26px;
+  }
+  .home-word {
+    padding: 18px;
+    min-height: 172px;
+  }
+  .home-word h2 {
+    max-width: none;
+    font-size: 24px;
+  }
+  .home-word-actions {
+    margin-top: 15px;
+  }
+  .home-read {
+    min-height: 42px;
+  }
+  .home-saints > h2,
+  .home-return > h2 {
+    display: block;
+    margin-bottom: 10px;
+  }
+  .home-saints-card {
+    padding: 13px 16px;
+    border-radius: var(--radius);
+  }
+  .home-saints-card h3 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .home-saints-card > a {
+    padding-top: 6px;
+  }
+  .home-invite {
+    display: block;
+    padding: 15px 16px;
+  }
+  .home-invite .site-cta {
+    background: none;
+    color: var(--primary);
+    padding: 0;
+    min-width: 0;
+    min-height: 32px;
+    font-size: 13px;
+    gap: 3px;
+  }
+  .home-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .home-tile {
+    display: block;
+    padding: 12px;
+    min-height: 85px;
+  }
+  .home-tile svg,
+  .home-tile .home-cross {
+    height: 20px;
+    margin-bottom: 5px;
+  }
+  .home-tile small {
+    margin-top: 3px;
+  }
+  .home-books {
+    grid-template-columns: 1fr;
+  }
+  .home-cover {
+    width: 66px;
+    height: 100px;
+  }
+  .home-return-card {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 2px 12px;
+  }
+  .home-return-icon {
+    grid-row: 1 / span 2;
+    padding: 0;
+    background: none;
+  }
+  .home-return-link {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+    padding: 4px 0;
+    background: none;
+  }
+  .home-more {
+    display: block;
+  }
+  .home-more > .home-small {
+    display: block;
+  }
+  .home-more > a {
+    display: inline-flex;
+    background: none;
+    border: 0;
+    padding: 2px 10px 2px 0;
+  }
+  .home-more > a svg {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 959px) {
+  .home-word-art {
+    right: 0;
+    opacity: 0.5;
+    transform: scale(0.77);
+    transform-origin: right center;
+  }
+  .home-word h2 {
+    max-width: 70%;
+  }
+  .home-books {
+    gap: 8px;
+  }
+  .home-book {
+    padding: 8px;
+    gap: 8px;
+  }
+  .home-cover {
+    width: 55px;
+    height: 88px;
+  }
+}

@@ -1,29 +1,37 @@
 'use client'
 
-import { useConfig, useLocale } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
-import type { AdminItem } from './navigation'
+import { resultsURL, type PublicPreview } from '@/lib/public-search/query'
+export type SearchItem = { slug: string; label: string; href: string; searchOnly?: boolean }
+export type SearchScope = 'public' | 'workspace'
 
-const titleFields: Record<string, string> = {
+const workspaceFields: Record<string, string> = {
   books: 'title',
   teachings: 'title',
   media: 'filename',
   files: 'originalFilename',
 }
 
-type Result = { id: string; title: string; collection: AdminItem; href: string; updatedAt: string }
-type Failure = { source: string; reason: 'failed' | 'denied' | 'expired' }
-type ResponseState = { key: string; rows: Result[]; failures: Failure[]; more: AdminItem[] }
+type Result = {
+  id: string
+  title: string
+  collection: SearchItem
+  href: string
+  updatedAt: string
+  detail?: string
+}
+export type Failure = { source: string; reason: 'failed' | 'denied' | 'expired' }
+type ResponseState = { key: string; rows: Result[]; failures: Failure[]; more: SearchItem[] }
 
 async function candidates(
   api: string,
-  collection: AdminItem,
-  locale: string,
+  collection: SearchItem,
+  locale: string | undefined,
   term: string | undefined,
   limit: number,
   signal: AbortSignal,
 ) {
-  const field = titleFields[collection.slug]
+  const field = workspaceFields[collection.slug]
   const params = new URLSearchParams({
     depth: '0',
     limit: String(limit),
@@ -33,7 +41,9 @@ async function candidates(
   })
   if (locale) params.set('locale', locale)
   if (term) params.set('where[' + field + '][contains]', term)
-  if (collection.slug === 'books' || collection.slug === 'teachings') params.set('draft', 'true')
+  if (collection.slug === 'books' || collection.slug === 'teachings') {
+    params.set('draft', 'true')
+  }
   const response = await fetch(api + '/' + collection.slug + '?' + params, {
     signal,
     cache: 'no-store',
@@ -65,12 +75,16 @@ async function candidates(
   return { rows, hasNext: 'hasNextPage' in body && body.hasNextPage === true }
 }
 
-export function useWorkspaceResults(items: AdminItem[], open: boolean, query?: string) {
-  const { config } = useConfig()
-  const locale = useLocale()?.code
-  const api = config.routes.api
+export function useSearchResults(
+  scope: SearchScope,
+  api: string,
+  locale: string | undefined,
+  items: SearchItem[],
+  open: boolean,
+  query?: string,
+) {
   const term = query?.trim()
-  const key = JSON.stringify([api, locale, term, items])
+  const key = JSON.stringify([scope, api, locale, term, items])
   const enabled = open && (term === undefined || !!term)
   const [response, setResponse] = useState<ResponseState>()
   const [attempt, setAttempt] = useState(0)
@@ -81,17 +95,54 @@ export function useWorkspaceResults(items: AdminItem[], open: boolean, query?: s
     }
     const controller = new AbortController()
     async function load() {
+      if (scope === 'public') {
+        if (!term) return
+        const labels = new Map(items.map((item) => [item.slug, item]))
+        try {
+          const response = await fetch(
+            '/api/public-search?' + new URLSearchParams({ q: term, locale: locale ?? 'en' }),
+            { credentials: 'omit', signal: controller.signal, cache: 'no-store' },
+          )
+          if (!response.ok) throw new Error('Search unavailable')
+          const preview: PublicPreview = await response.json()
+          if (controller.signal.aborted) return
+          setResponse({
+            key,
+            rows: preview.rows.flatMap((row) => {
+              const collection = labels.get(row.source)
+              return collection ? [{ ...row, collection, updatedAt: '' }] : []
+            }),
+            failures: preview.failed.map((source) => ({
+              source: labels.get(source)?.label ?? source,
+              reason: 'failed',
+            })),
+            more: preview.more.flatMap((source) => {
+              const item = labels.get(source)
+              return item ? [{ ...item, href: resultsURL(term, source) }] : []
+            }),
+          })
+        } catch {
+          if (!controller.signal.aborted)
+            setResponse({
+              key,
+              rows: [],
+              more: [],
+              failures: [{ reason: 'failed', source: items.map((i) => i.label).join(', ') }],
+            })
+        }
+        return
+      }
       // A global top N needs at most the first N candidates from each source,
       // sorted by the same timestamp and document ID as the final merge.
       const limit = term ? 12 : 4
-      const sources = items.filter((item) => titleFields[item.slug])
+      const sources = items.filter((item) => workspaceFields[item.slug])
       const batches = await Promise.allSettled(
         sources.map((source) => candidates(api, source, locale, term, limit, controller.signal)),
       )
       if (controller.signal.aborted) return
       const failures: Failure[] = []
       const rows: Result[] = []
-      const overflow = new Set<AdminItem>()
+      const overflow = new Set<SearchItem>()
       batches.forEach((batch, i) => {
         if (batch.status === 'fulfilled') {
           rows.push(...batch.value.rows)
@@ -118,7 +169,7 @@ export function useWorkspaceResults(items: AdminItem[], open: boolean, query?: s
           // Native list search also matches fields such as slug. Use its editable
           // WhereBuilder filter so the destination searches exactly the preview field.
           const params = new URLSearchParams({
-            [`where[or][0][and][0][${titleFields[item.slug]}][contains]`]: term ?? '',
+            [`where[or][0][and][0][${workspaceFields[item.slug]}][contains]`]: term ?? '',
           })
           if (locale) params.set('locale', locale)
           return { ...item, href: item.href + '?' + params }
@@ -130,7 +181,7 @@ export function useWorkspaceResults(items: AdminItem[], open: boolean, query?: s
       clearTimeout(timer)
       controller.abort()
     }
-  }, [api, items, locale, key, term, enabled, attempt])
+  }, [scope, api, items, locale, key, term, enabled, attempt])
   const current = enabled && response?.key === key ? response : undefined
   return {
     rows: current?.rows ?? [],

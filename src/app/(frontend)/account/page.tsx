@@ -1,4 +1,5 @@
 import React from 'react'
+import { publicPreferences } from '@/i18n/public/request'
 import { headers as getHeaders } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
@@ -7,26 +8,6 @@ import AccountView from './account-view'
 
 interface AccountPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}
-
-const NOTICES: Record<string, { type: 'success' | 'info' | 'error'; message: string }> = {
-  google_linked: {
-    type: 'success',
-    message: 'Your Google account has been successfully linked.',
-  },
-  already_linked: {
-    type: 'info',
-    message: 'This Google account is already linked to your profile.',
-  },
-  account_already_linked_different_user: {
-    type: 'error',
-    message:
-      'This Google account is already linked to a different Menfesawi account.',
-  },
-  linking_failed: {
-    type: 'error',
-    message: 'Failed to link Google account. Please try again.',
-  },
 }
 
 export default async function AccountPage({ searchParams }: AccountPageProps) {
@@ -65,17 +46,15 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     overrideAccess: true,
   })
 
-  const resolvedParams = await searchParams
+  const [{ copy }, resolvedParams] = await Promise.all([publicPreferences(), searchParams])
   let banner: { type: 'success' | 'info' | 'error'; message: string } | null = null
-
-  if (typeof resolvedParams.success === 'string' && NOTICES[resolvedParams.success]) {
-    banner = NOTICES[resolvedParams.success]
-  } else if (typeof resolvedParams.info === 'string' && NOTICES[resolvedParams.info]) {
-    banner = NOTICES[resolvedParams.info]
-  } else if (typeof resolvedParams.error === 'string') {
-    banner = NOTICES[resolvedParams.error] || {
-      type: 'error',
-      message: decodeURIComponent(resolvedParams.error),
+  for (const type of ['success', 'info', 'error'] as const) {
+    const code = resolvedParams[type]
+    if (typeof code === 'string') {
+      const message = Object.entries(copy.notices).find(([key]) => key === code)?.[1]
+      if (message || type === 'error')
+        banner = { type, message: message ?? copy.notices.linking_failed }
+      break
     }
   }
 
@@ -91,6 +70,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <AccountView
+        text={copy.account}
         user={{
           id: String(fullUser.id),
           email: fullUser.email,

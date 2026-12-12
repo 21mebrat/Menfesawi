@@ -1,39 +1,27 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import '../global.css'
-import { BrandLogo, brandLogoPath } from '@/components/BrandLogo'
+import '@/components/public/site.css'
+import { brandLogoPath } from '@/components/BrandLogo'
+import { MobileTabs, SiteFooter, SiteHeader } from '@/components/public/SiteChrome'
+import { publicPreferences, publicViewer } from '@/i18n/public/request'
 
-export const metadata = {
-  title: 'Menfesawi - Ethiopian Orthodox Tewahedo Reader',
-  icons: { icon: brandLogoPath },
-  description: 'Ethiopian Orthodox Tewahedo reading and learning platform.',
+export async function generateMetadata() {
+  const { copy } = await publicPreferences()
+  return { title: copy.site, description: copy.meta, icons: { icon: brandLogoPath } }
 }
 
-export default async function RootLayout(props: { children: React.ReactNode }) {
-  const { children } = props
-
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [prefs, viewer] = await Promise.all([publicPreferences(), publicViewer()])
+  const props = { ...prefs, member: Boolean(viewer) }
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        <header className="border-b border-border bg-card">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-            <a href="/" className="inline-flex items-center gap-2 font-heading text-lg font-semibold text-primary">
-              <BrandLogo size={32} decorative />
-              Menfesawi
-            </a>
-            <nav className="flex items-center gap-4 text-sm font-medium">
-              <a href="/login" className="text-muted-foreground hover:text-foreground">
-                Sign In
-              </a>
-              <a
-                href="/account"
-                className="rounded-4xl bg-primary px-3.5 py-1.5 text-primary-foreground hover:bg-primary-hover"
-              >
-                My Account
-              </a>
-            </nav>
-          </div>
-        </header>
-        <main>{children}</main>
+    <html lang={prefs.locale} className={prefs.theme}>
+      <body className="public-site bg-background text-foreground antialiased">
+        <SiteHeader {...props} />
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter copy={props.copy} member={props.member} year={new Date().getUTCFullYear()} />
+        <MobileTabs {...props} />
       </body>
     </html>
   )
